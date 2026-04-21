@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfigurasi Laptop - Technova</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-container { max-width: 800px; margin: 50px auto; display: flex; gap: 30px; background: var(--bg-card); padding: 30px; border-radius: 15px; border: 1px solid var(--primary); }
+        .config-options { flex: 1; }
+        .option-group { margin-bottom: 20px; }
+        .option-group label { display: block; margin-bottom: 8px; color: var(--primary); font-weight: bold; }
+        select { width: 100%; padding: 10px; border-radius: 8px; background: #334155; color: white; border: 1px solid #475569; }
+        .total-price { font-size: 1.8rem; color: var(--primary); margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="checkout-container">
+            <div id="productPreview" style="flex: 1; text-align: center;">
+                </div>
+
+            <div class="config-options">
+                <h2>Sesuaikan Pesanan</h2>
+                <hr style="margin: 15px 0; border: 0.5px solid #475569;">
+                
+                <div class="option-group">
+                    <label>Pilih RAM</label>
+                    <select id="selectRam" onchange="updateHarga()">
+                        <option value="0">16 GB (Bawaan)</option>
+                        <option value="800000">32 GB (+Rp 800.000)</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label>Pilih Storage (SSD)</label>
+                    <select id="selectSSD" onchange="updateHarga()">
+                        <option value="0">SSD 256 GB (Bawaan)</option>
+                        <option value="450000">SSD 512 GB (+Rp 450.000)</option>
+                        <option value="1000000">SSD 1 TB (+Rp 1.000.000)</option>
+                    </select>
+                </div>
+
+                <div class="total-price" id="displayTotal">Rp -</div>
+                <button onclick="kirimPesanWA()" class="btn-login" style="width: 100%; margin-top: 20px;">
+                    Konfirmasi via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = JSON.parse(localStorage.getItem('pendingOrder'));
+        if(!data) window.location.href = 'index.html';
+
+        // Menampilkan preview produk
+        document.getElementById('productPreview').innerHTML = `
+            <img src="${data.img}" style="width: 100%; border-radius: 10px; margin-bottom: 15px;">
+            <h3>${data.nama}</h3>
+            <p style="color: #94a3b8;">Harga Dasar: ${data.harga}</p>
+        `;
+
+        function updateHarga() {
+            // Ambil harga dasar (menghapus "Rp" dan titik)
+            let hargaDasar = parseInt(data.harga.replace(/[^0-9]/g, ''));
+            let tambahanRam = parseInt(document.getElementById('selectRam').value);
+            let tambahanSSD = parseInt(document.getElementById('selectSSD').value);
+            
+            let total = hargaDasar + tambahanRam + tambahanSSD;
+            document.getElementById('displayTotal').innerText = "Total: Rp " + total.toLocaleString('id-ID');
+        }
+
+        function kirimPesanWA() {
+            const ram = document.getElementById('selectRam').options[document.getElementById('selectRam').selectedIndex].text;
+            const ssd = document.getElementById('selectSSD').options[document.getElementById('selectSSD').selectedIndex].text;
+            const total = document.getElementById('displayTotal').innerText;
+
+            const pesan = `Halo Technova Electronics,\n\nSaya ingin memesan laptop dengan kustomisasi:\n` +
+                          `*Produk:* ${data.nama}\n` +
+                          `*RAM:* ${ram}\n` +
+                          `*Storage:* ${ssd}\n` +
+                          `*${total}*\n\nApakah stok tersedia?`;
+
+            const urlWA = `https://wa.me/6282261610729?text=${encodeURIComponent(pesan)}`;
+            window.open(urlWA, '_blank');
+        }
+
+        // Jalankan saat halaman pertama buka
+        updateHarga();
+    </script>
+</body>
+</html>
